@@ -1145,6 +1145,44 @@ describe('Legend block tests', function() {
       expect(leaveItem).toBe(chart.legend.legendItems[0]);
     });
 
+    it('should call onLeave and clear the hovered item when the pointer leaves over a legend item', async function() {
+      var leaveItem = null;
+
+      var chart = acquireChart({
+        type: 'line',
+        data: {
+          labels: ['A', 'B', 'C', 'D'],
+          datasets: [{
+            data: [10, 20, 30, 100]
+          }]
+        },
+        options: {
+          plugins: {
+            legend: {
+              onLeave: function(_, item) {
+                leaveItem = item;
+              }
+            }
+          }
+        }
+      });
+
+      var hb = chart.legend.legendHitBoxes[0];
+      var el = {
+        x: hb.left + (hb.width / 2),
+        y: hb.top + (hb.height / 2)
+      };
+
+      await jasmine.triggerMouseEvent(chart, 'mousemove', el);
+      expect(chart.legend._hoveredItem).toBe(chart.legend.legendItems[0]);
+
+      // A quick exit can fire `mouseout` while the last position is still over
+      // the hovered legend item; `onLeave` must still fire and clear the hover.
+      await jasmine.triggerMouseEvent(chart, 'mouseout', el);
+      expect(leaveItem).toBe(chart.legend.legendItems[0]);
+      expect(chart.legend._hoveredItem).toBe(null);
+    });
+
 
     it('should call onClick for the correct item when in RTL mode', async function() {
       var clickItem = null;

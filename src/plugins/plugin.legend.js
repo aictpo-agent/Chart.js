@@ -531,8 +531,9 @@ export class Legend extends Element {
       return;
     }
 
-    // Chart event already has relative position in it
-    const hoveredItem = this._getLegendItemAt(e.x, e.y);
+    // Chart event already has relative position in it. On `mouseout` the pointer
+    // has left the chart, so nothing is hovered regardless of the event position.
+    const hoveredItem = e.type === 'mouseout' ? null : this._getLegendItemAt(e.x, e.y);
 
     if (e.type === 'mousemove' || e.type === 'mouseout') {
       const previous = this._hoveredItem;
