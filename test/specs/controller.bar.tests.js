@@ -1574,6 +1574,68 @@ describe('Chart.controllers.bar', function() {
     expect(data[1].base - minBarLength + halfBaseLine).toEqual(data[1].x);
   });
 
+  it('minBarLength should keep zero-value bars inside the chart area on a single-sign Y axis', function() {
+    var minBarLength = 50;
+    var chart = window.acquireChart({
+      type: 'bar',
+      data: {
+        labels: [0, 1, 2],
+        datasets: [{
+          minBarLength: minBarLength,
+          data: [0, 5, 10]
+        }]
+      },
+      options: {
+        scales: {
+          x: {display: false},
+          y: {display: false, beginAtZero: true}
+        }
+      }
+    });
+
+    var chartArea = chart.chartArea;
+    var props = chart.getDatasetMeta(0).data[0].getProps(['y', 'base']);
+    var top = Math.min(props.y, props.base);
+    var bottom = Math.max(props.y, props.base);
+
+    // The min-length is still enforced ...
+    expect(bottom - top).toBeCloseToPixel(minBarLength);
+    // ... but the whole bar is shifted inside the drawable area so its rounded
+    // corners are not clipped at the axis edge.
+    expect(top).toBeGreaterThanOrEqual(chartArea.top - 0.5);
+    expect(bottom).toBeLessThanOrEqual(chartArea.bottom + 0.5);
+  });
+
+  it('minBarLength should keep zero-value bars inside the chart area on a single-sign X axis', function() {
+    var minBarLength = 50;
+    var chart = window.acquireChart({
+      type: 'bar',
+      data: {
+        labels: [0, 1, 2],
+        datasets: [{
+          indexAxis: 'y',
+          minBarLength: minBarLength,
+          data: [0, 5, 10]
+        }]
+      },
+      options: {
+        scales: {
+          x: {display: false, beginAtZero: true},
+          y: {display: false}
+        }
+      }
+    });
+
+    var chartArea = chart.chartArea;
+    var props = chart.getDatasetMeta(0).data[0].getProps(['x', 'base']);
+    var left = Math.min(props.x, props.base);
+    var right = Math.max(props.x, props.base);
+
+    expect(right - left).toBeCloseToPixel(minBarLength);
+    expect(left).toBeGreaterThanOrEqual(chartArea.left - 0.5);
+    expect(right).toBeLessThanOrEqual(chartArea.right + 0.5);
+  });
+
   it('should respect the data visibility settings', function() {
     var chart = window.acquireChart({
       type: 'bar',

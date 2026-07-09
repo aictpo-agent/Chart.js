@@ -544,6 +544,19 @@ export default class BarController extends DatasetController {
         base -= size / 2;
       }
       head = base + size;
+
+      // Keep the enforced min-length bar within the scale's drawable range so
+      // its rounded corners are not clipped when the base sits at the axis edge
+      // (e.g. a 0-value bar centred on a single-sign axis whose baseline is at
+      // the very bottom/edge). Diverging axes have room on both sides of the
+      // baseline, so the bar already fits and no shift is applied.
+      const drawMin = Math.min(vScale._startPixel, vScale._endPixel);
+      const drawMax = Math.max(vScale._startPixel, vScale._endPixel);
+      const lo = Math.min(base, head);
+      const hi = Math.max(base, head);
+      const shift = lo < drawMin ? drawMin - lo : hi > drawMax ? drawMax - hi : 0;
+      base += shift;
+      head += shift;
     }
 
     if (base === vScale.getPixelForValue(actualBase)) {
