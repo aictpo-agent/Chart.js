@@ -301,6 +301,44 @@ describe('Chart.controllers.line', function() {
 
   });
 
+  it('should compute the stacked y scale min from cumulative positions, honoring beginAtZero: false', function() {
+    var chart = window.acquireChart({
+      type: 'line',
+      data: {
+        datasets: [{
+          data: [200, 210, 220],
+          label: 'dataset1'
+        }, {
+          data: [10, 20, 30],
+          label: 'dataset2'
+        }],
+        labels: ['label1', 'label2', 'label3']
+      },
+      options: {
+        plugins: {
+          legend: false,
+          title: false
+        },
+        scales: {
+          x: {
+            display: false,
+          },
+          y: {
+            display: false,
+            stacked: true,
+            beginAtZero: false
+          }
+        }
+      }
+    });
+
+    // The upper dataset's small raw values (10/20/30) must not drag the axis
+    // toward 0 — each line is plotted at its cumulative position, so the data
+    // range minimum is the lowest of the bottom dataset (200).
+    expect(chart.scales.y.min).toBeCloseTo(200);
+    expect(chart.scales.y.max).toBeCloseTo(250);
+  });
+
   it('should update elements when the y scale is stacked with multiple axes', function() {
     var chart = window.acquireChart({
       type: 'line',
