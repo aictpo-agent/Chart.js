@@ -690,7 +690,7 @@ export default class Scale extends Element {
         paddingRight = last.width;
       } else if (align === 'end') {
         paddingLeft = first.width;
-      } else {
+      } else if (align !== 'inner') {
         paddingLeft = first.width / 2;
         paddingRight = last.width / 2;
       }
@@ -707,6 +707,9 @@ export default class Scale extends Element {
         paddingBottom = first.height;
       } else if (align === 'end') {
         paddingTop = last.height;
+        paddingBottom = 0;
+      } else if (align === 'inner') {
+        paddingTop = 0;
         paddingBottom = 0;
       }
 
@@ -1212,6 +1215,18 @@ export default class Scale extends Element {
         textOffset = (1 - lineCount) * lineHeight / 2;
       }
 
+      let tickTextAlign = textAlign;
+      let tickTextBaseline = textBaseline;
+      if (align === 'inner') {
+        // Keep the first/last labels inside the chart: the first label is aligned
+        // to the axis start and the last to the axis end, the rest stay centered.
+        if (isHorizontal && rotation === 0) {
+          tickTextAlign = i === 0 ? 'left' : i === ilen - 1 ? 'right' : 'center';
+        } else if (!isHorizontal) {
+          tickTextBaseline = i === 0 ? 'bottom' : i === ilen - 1 ? 'top' : 'middle';
+        }
+      }
+
       items.push({
         rotation,
         label,
@@ -1220,8 +1235,8 @@ export default class Scale extends Element {
         strokeColor,
         strokeWidth,
         textOffset,
-        textAlign,
-        textBaseline,
+        textAlign: tickTextAlign,
+        textBaseline: tickTextBaseline,
         translation: [x, y]
       });
     }
@@ -1244,6 +1259,8 @@ export default class Scale extends Element {
       align = 'left';
     } else if (ticks.align === 'end') {
       align = 'right';
+    } else if (ticks.align === 'inner') {
+      align = 'inner';
     }
 
     return align;

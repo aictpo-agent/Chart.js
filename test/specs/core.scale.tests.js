@@ -5,6 +5,49 @@ function getLabels(scale) {
 describe('Core.scale', function() {
   describe('auto', jasmine.fixture.specs('core.scale'));
 
+  describe('ticks.align', function() {
+    function getChart(align) {
+      return window.acquireChart({
+        type: 'line',
+        data: {
+          labels: ['Label1', 'Label2', 'Label3'],
+          datasets: [{data: [1, 2, 3]}]
+        },
+        options: {
+          scales: {
+            x: {ticks: {align}},
+            y: {ticks: {align}}
+          }
+        }
+      });
+    }
+
+    it('should not reserve the first/last label overflow as axis padding when set to "inner"', function() {
+      var inner = getChart('inner');
+      var center = getChart('center');
+
+      // 'inner' aligns the edge labels inside the chart, so it must not reserve
+      // the half-label-width (x) / half-label-height (y) that 'center' reserves.
+      expect(inner.scales.x.paddingLeft).toBeLessThan(center.scales.x.paddingLeft);
+      expect(inner.scales.x.paddingRight).toBeLessThan(center.scales.x.paddingRight);
+      expect(inner.scales.y.paddingTop).toBeLessThan(center.scales.y.paddingTop);
+      expect(inner.scales.y.paddingBottom).toBeLessThan(center.scales.y.paddingBottom);
+    });
+
+    it('should align the first label to the start and the last to the end of the axis when set to "inner"', function() {
+      var chart = getChart('inner');
+      var xItems = chart.scales.x._computeLabelItems(chart.chartArea);
+      expect(xItems[0].textAlign).toBe('left');
+      expect(xItems[xItems.length - 1].textAlign).toBe('right');
+      expect(xItems[1].textAlign).toBe('center');
+
+      var yItems = chart.scales.y._computeLabelItems(chart.chartArea);
+      expect(yItems[0].textBaseline).toBe('bottom');
+      expect(yItems[yItems.length - 1].textBaseline).toBe('top');
+      expect(yItems[1].textBaseline).toBe('middle');
+    });
+  });
+
   it('should provide default scale label options', function() {
     expect(Chart.defaults.scale.title).toEqual({
       color: Chart.defaults.color,
