@@ -45,7 +45,12 @@ const formatters = {
     }
 
     const logDelta = log10(Math.abs(delta));
-    const numDecimal = Math.max(Math.min(-1 * Math.floor(logDelta), 20), 0); // toFixed has a max of 20 decimal places
+    // When data approaches Number.MAX_VALUE, adjacent tick values can saturate to
+    // ±Infinity, making delta (and therefore logDelta) NaN. That NaN escapes the
+    // Math.min/Math.max clamp below and would reach Intl.NumberFormat as
+    // minimumFractionDigits: NaN, throwing "RangeError: minimumFractionDigits value
+    // is out of range". Fall back to 0 decimal places for such enormous magnitudes.
+    const numDecimal = isNaN(logDelta) ? 0 : Math.max(Math.min(-1 * Math.floor(logDelta), 20), 0); // toFixed has a max of 20 decimal places
 
     const options = {notation, minimumFractionDigits: numDecimal, maximumFractionDigits: numDecimal};
     Object.assign(options, this.options.ticks.format);

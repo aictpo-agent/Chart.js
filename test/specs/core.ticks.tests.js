@@ -104,5 +104,27 @@ describe('Test tick generators', function() {
       expect(Chart.Ticks.formatters.numeric.apply(scale, [1, 0, [{value: 1}]])).toEqual('1');
       expect(Chart.Ticks.formatters.numeric.apply(scale, [1, 0, [{value: 1}, {value: 1.01}]])).toEqual('1.00');
     });
+
+    it('should not throw when adjacent ticks saturate to Infinity (data near Number.MAX_VALUE)', function() {
+      // When data approaches Number.MAX_VALUE, tick values can overflow to ±Infinity.
+      // calculateDelta then yields Infinity - Infinity = NaN, which previously reached
+      // Intl.NumberFormat as minimumFractionDigits: NaN and threw a RangeError.
+      const scale = {chart: {options: {locale: 'en'}}, options: {ticks: {format: {}}}};
+      const ticks = [{value: Infinity}, {value: Infinity}];
+      expect(() => Chart.Ticks.formatters.numeric.apply(scale, [Infinity, 1, ticks])).not.toThrow();
+    });
+  });
+
+  it('should render a scatter chart whose data spans a huge range without throwing', function() {
+    // Regression for HOME-170: a linear/scatter dataset spanning a very large
+    // negative-to-positive range overflows tick generation to ±Infinity, which
+    // previously threw "RangeError: minimumFractionDigits value is out of range".
+    expect(function() {
+      window.acquireChart({
+        type: 'scatter',
+        data: {datasets: [{data: [{x: -1e308, y: -1e308}, {x: 1e308, y: 1e308}]}]},
+        options: {}
+      });
+    }).not.toThrow();
   });
 });
