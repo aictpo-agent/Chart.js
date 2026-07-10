@@ -1067,7 +1067,13 @@ class Chart {
   _eventHandler(e, replay) {
     const me = this;
     const args = {event: e, replay, cancelable: true};
-    const eventFilter = (plugin) => (plugin.options.events || this.options.events).includes(e.type);
+    const eventFilter = (plugin) => {
+      const events = plugin.options.events || this.options.events;
+      // Match the normalized event type (e.type) or, for events that the DOM
+      // platform normalizes (e.g. pointerdown/touchstart -> mousedown), the
+      // original native type the user actually listed in `events`.
+      return events.includes(e.type) || (e.native && events.includes(e.native.type));
+    };
 
     if (me.notifyPlugins('beforeEvent', args, eventFilter) === false) {
       return;

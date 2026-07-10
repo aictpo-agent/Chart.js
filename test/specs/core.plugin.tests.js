@@ -420,5 +420,43 @@ describe('Chart.plugins', function() {
       await jasmine.triggerMouseEvent(chart, 'test2', {x: 0, y: 0});
       expect(results).toEqual(['beforetest', 'aftertest']);
     });
+
+    it('should filter event callbacks by native event types that get normalized', async function() {
+      // The DOM platform normalizes pointer/touch event types (e.g. pointerdown ->
+      // mousedown), but users configure `events` with the original native types.
+      // The plugin filter must still match via the native event type.
+      const results = [];
+      const chart = window.acquireChart({
+        options: {
+          events: ['pointerdown']
+        },
+        plugins: [{
+          id: 'testPlugin',
+          beforeEvent: function(_chart, args) {
+            results.push('before:' + args.event.type + ':' + args.event.native.type);
+          },
+          afterEvent: function(_chart, args) {
+            results.push('after:' + args.event.type + ':' + args.event.native.type);
+          }
+        }]
+      });
+
+      const node = chart.canvas;
+      const rect = node.getBoundingClientRect();
+      // The native `pointerdown` is normalized to `mousedown` on args.event.type; the
+      // handler is throttled, so wait for it via the normalized ChartEvent type.
+      const handled = new Promise((resolve) => window.afterEvent(chart, 'mousedown', resolve));
+      node.dispatchEvent(new MouseEvent('pointerdown', {
+        clientX: rect.left,
+        clientY: rect.top,
+        cancelable: true,
+        bubbles: true,
+        view: window
+      }));
+      await handled;
+
+      // Plugin (configured with `pointerdown`) must still be notified via e.native.type.
+      expect(results).toEqual(['before:mousedown:pointerdown', 'after:mousedown:pointerdown']);
+    });
   });
 });
