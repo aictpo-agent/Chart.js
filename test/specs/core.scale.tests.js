@@ -594,4 +594,39 @@ describe('Core.scale', function() {
       expect(chart.scales.y.max).toEqual(10);
     });
   });
+
+  describe('reserving space for element overflow', function() {
+    it('should keep the first and last point markers inside the canvas when ticks are hidden', function() {
+      var radius = 20;
+      var chart = window.acquireChart({
+        type: 'line',
+        data: {
+          labels: [0, 1, 2, 3],
+          datasets: [{
+            data: [1, 2, 3, 4],
+            pointRadius: radius
+          }]
+        },
+        options: {
+          scales: {
+            x: {ticks: {display: false}},
+            y: {ticks: {display: false}}
+          }
+        }
+      }, {canvas: {width: 400, height: 200}});
+
+      var xScale = chart.scales.x;
+      var meta = chart.getDatasetMeta(0);
+      var firstPoint = meta.data[0];
+      var lastPoint = meta.data[meta.data.length - 1];
+
+      // The horizontal scale must reserve at least the point radius on each edge
+      expect(xScale.paddingLeft).toBeGreaterThanOrEqual(radius);
+      expect(xScale.paddingRight).toBeGreaterThanOrEqual(radius);
+
+      // so both edge markers are fully drawn within the canvas bounds.
+      expect(firstPoint.x - radius).toBeGreaterThanOrEqual(0);
+      expect(lastPoint.x + radius).toBeLessThanOrEqual(chart.width);
+    });
+  });
 });

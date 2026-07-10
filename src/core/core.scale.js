@@ -923,6 +923,20 @@ export default class Scale extends Element {
       }
     }
 
+    // Reserve room for elements that overflow the scale edges (e.g. the first
+    // and last point markers of a line chart), so they render inside the canvas
+    // instead of being clipped at its edge. This mirrors the symmetric overflow
+    // already allowed by the dataset clip region, and must run even when ticks
+    // are hidden, as tick labels are not the only thing that can overflow.
+    const maxOverflow = me._getMaxOverflow();
+    if (isHorizontal) {
+      me.paddingLeft = Math.max(me.paddingLeft, maxOverflow);
+      me.paddingRight = Math.max(me.paddingRight, maxOverflow);
+    } else {
+      me.paddingTop = Math.max(me.paddingTop, maxOverflow);
+      me.paddingBottom = Math.max(me.paddingBottom, maxOverflow);
+    }
+
     me._handleMargins();
 
     if (isHorizontal) {
@@ -932,6 +946,22 @@ export default class Scale extends Element {
       me.width = minSize.width;
       me.height = me._length = chart.height - me._margins.top - me._margins.bottom;
     }
+  }
+
+  /**
+	 * Returns the largest element overflow (in pixels) among the datasets
+	 * attached to this scale, i.e. how far their edge elements extend past the
+	 * scale bounds. Used by {@link fit} to reserve layout space for them.
+	 * @return {number}
+	 * @private
+	 */
+  _getMaxOverflow() {
+    const metas = this.getMatchingVisibleMetas();
+    let overflow = 0;
+    for (let i = 0, ilen = metas.length; i < ilen; ++i) {
+      overflow = Math.max(overflow, metas[i].controller.getMaxOverflow() || 0);
+    }
+    return overflow;
   }
 
   /**
