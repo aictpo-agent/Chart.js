@@ -11,6 +11,19 @@ describe('Test tick generators', function() {
     expect(typeof Chart.Ticks.formatters.numeric).toBe('function');
   });
 
+  it('Should not throw when numeric formatter is given a single tick', function() {
+    var ctx = {
+      chart: {options: {locale: 'en-US'}},
+      options: {ticks: {format: {}}}
+    };
+    var ticks = [{value: 17.65}];
+
+    expect(function() {
+      Chart.Ticks.formatters.numeric.call(ctx, 17.65, 0, ticks);
+    }).not.toThrow();
+    expect(typeof Chart.Ticks.formatters.numeric.call(ctx, 17.65, 0, ticks)).toBe('string');
+  });
+
   it('Should generate linear spaced ticks with correct precision', function() {
     var chart = window.acquireChart({
       type: 'line',

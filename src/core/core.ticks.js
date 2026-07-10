@@ -3,6 +3,25 @@ import {formatNumber} from '../helpers/helpers.intl';
 import {log10} from '../helpers/helpers.math';
 
 /**
+ * Determine the digit-precision delta from the spacing between ticks.
+ * @param {number} tickValue the value being formatted
+ * @param {object[]} ticks the list of ticks being converted
+ * @return {number}
+ * @private
+ */
+function getTickDelta(tickValue, ticks) {
+  // The space between the first two ticks might be smaller than normal spacing
+  let delta = ticks.length > 3 ? ticks[2].value - ticks[1].value : ticks[1].value - ticks[0].value;
+
+  // If we have a number like 2.5 as the delta, figure out how many decimal places we need
+  if (Math.abs(delta) > 1 && tickValue !== Math.floor(tickValue)) {
+    // not an integer
+    delta = tickValue - Math.floor(tickValue);
+  }
+  return delta;
+}
+
+/**
  * Namespace to hold formatters for different types of ticks
  * @namespace Chart.Ticks.formatters
  */
@@ -31,22 +50,20 @@ const formatters = {
     }
 
     const locale = this.chart.options.locale;
-
-    // all ticks are small or there huge numbers; use scientific notation
-    const maxTick = Math.max(Math.abs(ticks[0].value), Math.abs(ticks[ticks.length - 1].value));
     let notation;
-    if (maxTick < 1e-4 || maxTick > 1e+15) {
-      notation = 'scientific';
-    }
+    // When there is only a single tick (e.g. transiently during layout fitting),
+    // there is no inter-tick spacing to derive precision from; fall back to the value itself.
+    let delta = tickValue;
 
-    // Figure out how many digits to show
-    // The space between the first two ticks might be smaller than normal spacing
-    let delta = ticks.length > 3 ? ticks[2].value - ticks[1].value : ticks[1].value - ticks[0].value;
+    if (ticks.length > 1) {
+      // all ticks are small or there huge numbers; use scientific notation
+      const maxTick = Math.max(Math.abs(ticks[0].value), Math.abs(ticks[ticks.length - 1].value));
+      if (maxTick < 1e-4 || maxTick > 1e+15) {
+        notation = 'scientific';
+      }
 
-    // If we have a number like 2.5 as the delta, figure out how many decimal places we need
-    if (Math.abs(delta) > 1 && tickValue !== Math.floor(tickValue)) {
-      // not an integer
-      delta = tickValue - Math.floor(tickValue);
+      // Figure out how many digits to show
+      delta = getTickDelta(tickValue, ticks);
     }
 
     const logDelta = log10(Math.abs(delta));
