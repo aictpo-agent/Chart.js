@@ -1,6 +1,6 @@
 import defaults from './core.defaults';
 import registry from './core.registry';
-import {callback as callCallback, mergeIf, valueOrDefault} from '../helpers/helpers.core';
+import {callback as callCallback, isNullOrUndef, mergeIf, valueOrDefault} from '../helpers/helpers.core';
 
 /**
  * @typedef { import("./core.controller").default } Chart
@@ -58,8 +58,15 @@ export default class PluginService {
 	}
 
 	invalidate() {
-		this._oldCache = this._cache;
-		this._cache = undefined;
+		// Only shift the current cache into `_oldCache` when there actually is one.
+		// Consecutive invalidations (e.g. two back-to-back `Chart.register` calls)
+		// would otherwise clobber `_oldCache` with `undefined`, making the next
+		// `_notifyStateChanges` diff the fresh descriptors against an empty set and
+		// re-fire `start` for already-active plugins (duplicating legend/title boxes).
+		if (!isNullOrUndef(this._cache)) {
+			this._oldCache = this._cache;
+			this._cache = undefined;
+		}
 	}
 
 	/**

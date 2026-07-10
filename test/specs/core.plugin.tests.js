@@ -343,4 +343,53 @@ describe('Chart.plugins', function() {
 			expect(plugin.hook).not.toHaveBeenCalled();
 		});
 	});
+
+	describe('cache invalidation', function() {
+		it('should not re-start already-active plugins when register is called back-to-back (HOME-165)', function() {
+			var Legend = Chart.registry.getPlugin('legend')._element;
+			var Title = Chart.registry.getPlugin('title')._element;
+			var pluginA = {id: 'home165a', start: function() {}};
+			var pluginB = {id: 'home165b', start: function() {}};
+
+			var chart = window.acquireChart({
+				type: 'pie',
+				data: {labels: ['a', 'b'], datasets: [{data: [1, 2]}]},
+				options: {
+					plugins: {
+						legend: {display: true},
+						title: {display: true, text: 'title'}
+					}
+				}
+			});
+
+			function countBoxes(ctor) {
+				return chart.boxes.filter(function(box) {
+					return box instanceof ctor;
+				}).length;
+			}
+
+			// Baseline: exactly one legend and one title box.
+			expect(countBoxes(Legend)).toBe(1);
+			expect(countBoxes(Title)).toBe(1);
+
+			spyOn(pluginA, 'start');
+			spyOn(pluginB, 'start');
+
+			// Two consecutive invalidations (register) with no descriptor rebuild in
+			// between must not clobber the "previously active" set, otherwise the
+			// built-in legend/title get a spurious second `start` and duplicate boxes.
+			Chart.register(pluginA);
+			Chart.register(pluginB);
+			chart.update();
+
+			expect(countBoxes(Legend)).toBe(1);
+			expect(countBoxes(Title)).toBe(1);
+
+			// Genuinely-new plugins still fire start exactly once each.
+			expect(pluginA.start).toHaveBeenCalledTimes(1);
+			expect(pluginB.start).toHaveBeenCalledTimes(1);
+
+			Chart.unregister(pluginA, pluginB);
+		});
+	});
 });
