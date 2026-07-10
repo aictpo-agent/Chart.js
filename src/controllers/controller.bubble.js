@@ -111,7 +111,11 @@ export default class BubbleController extends DatasetController {
     }
 
     // Custom radius resolution
-    const radius = values.radius;
+    // In `active` mode, `values.radius` resolves to `hoverRadius`, so the fallback
+    // base radius (used when a point has no custom `r`) must come from the default options.
+    const radius = mode === 'active'
+      ? super.resolveDataElementOptions(index).radius
+      : values.radius;
     if (mode !== 'active') {
       values.radius = 0;
     }

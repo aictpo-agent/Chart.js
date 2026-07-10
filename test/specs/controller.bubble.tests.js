@@ -358,5 +358,40 @@ describe('Chart.controllers.bubble', function() {
       expect(point.options.borderWidth).toBe(2);
       expect(point.options.radius).toBe(20);
     });
+
+    it('should add hoverRadius to the base radius when points have no custom `r`', async function() {
+      // https://aictpo.atlassian.net/browse/HOME-111
+      // Without a per-point `r`, the base radius comes from options. hoverRadius is
+      // *additional*: hoverRadius 0 must keep the base size, hoverRadius h must grow by h.
+      var chart = window.acquireChart({
+        type: 'bubble',
+        data: {
+          datasets: [{
+            data: [{x: 5, y: 5}]
+          }]
+        },
+        options: {
+          elements: {
+            point: {
+              radius: 10,
+              hoverRadius: 0
+            }
+          }
+        }
+      });
+      var point = chart.getDatasetMeta(0).data[0];
+
+      await jasmine.triggerMouseEvent(chart, 'mousemove', point);
+      expect(point.options.radius).toBe(10);
+
+      await jasmine.triggerMouseEvent(chart, 'mouseout', point);
+      expect(point.options.radius).toBe(10);
+
+      Chart.helpers.merge(chart.options.elements.point, {hoverRadius: 4});
+      chart.update();
+
+      await jasmine.triggerMouseEvent(chart, 'mousemove', point);
+      expect(point.options.radius).toBe(10 + 4);
+    });
   });
 });
