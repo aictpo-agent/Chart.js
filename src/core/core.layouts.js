@@ -106,12 +106,16 @@ function updateDims(chartArea, params, layout) {
   const newWidth = Math.max(0, params.outerWidth - getCombinedMax(maxPadding, chartArea, 'left', 'right'));
   const newHeight = Math.max(0, params.outerHeight - getCombinedMax(maxPadding, chartArea, 'top', 'bottom'));
 
-  if (newWidth !== chartArea.w || newHeight !== chartArea.h) {
+  const widthChanged = newWidth !== chartArea.w;
+  const heightChanged = newHeight !== chartArea.h;
+  if (widthChanged || heightChanged) {
     chartArea.w = newWidth;
     chartArea.h = newHeight;
 
-    // return true if chart area changed in layout's direction
-    return layout.horizontal ? newWidth !== chartArea.w : newHeight !== chartArea.h;
+    // return true if the change affects the perpendicular boxes:
+    // a horizontal box changes height (the length vertical boxes fit against),
+    // a vertical box changes width (the length horizontal boxes fit against).
+    return layout.horizontal ? heightChanged : widthChanged;
   }
 }
 

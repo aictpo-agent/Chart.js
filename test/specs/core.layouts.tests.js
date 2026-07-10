@@ -50,6 +50,48 @@ describe('Chart.layouts', function() {
     expect(chart.scales.y.labelRotation).toBeCloseTo(0);
   });
 
+  it('should auto-skip y-axis labels to fit a short chart area (HOME-97)', function() {
+    // Multi-dataset bar chart with large-magnitude values in a short canvas.
+    // The vertical scale is first fitted against the full canvas height; once
+    // the bottom legend and x-axis claim their space the layout must re-fit the
+    // y-axis against the reduced plot area, otherwise it keeps the tick count
+    // computed against the full height and the labels overlap.
+    var chart = window.acquireChart({
+      type: 'bar',
+      data: {
+        labels: ['2019', '2018', '2017'],
+        datasets: [
+          {label: 'Dataset 1', data: [50000000, 88000000, 10000000]},
+          {label: 'Dataset 2', data: [45000000, 80000000, 18000000]},
+          {label: 'Dataset 3', data: [40000000, 78000000, 75000000]}
+        ]
+      },
+      options: {
+        scales: {
+          y: {
+            beginAtZero: true
+          }
+        }
+      }
+    }, {
+      canvas: {
+        height: 193,
+        width: 731
+      }
+    });
+
+    var yScale = chart.scales.y;
+    var labelHeight = yScale._getLabelSizes().highest.height;
+
+    // Visible (auto-skipped) tick labels must not overlap: the gap between
+    // consecutive tick positions has to be at least the label height.
+    expect(yScale.ticks.length).toBeGreaterThan(1);
+    for (var i = 1; i < yScale.ticks.length; i++) {
+      var gap = Math.abs(yScale.getPixelForTick(i) - yScale.getPixelForTick(i - 1));
+      expect(gap).toBeGreaterThanOrEqual(labelHeight);
+    }
+  });
+
   it('should fit scales that are in the top and right positions', function() {
     var chart = window.acquireChart({
       type: 'bar',

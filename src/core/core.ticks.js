@@ -50,7 +50,12 @@ const formatters = {
     }
 
     const logDelta = log10(Math.abs(delta));
-    const numDecimal = Math.max(Math.min(-1 * Math.floor(logDelta), 20), 0); // toFixed has a max of 20 decimal places
+    let numDecimal = Math.max(Math.min(-1 * Math.floor(logDelta), 20), 0); // toFixed has a max of 20 decimal places
+    if (Number.isNaN(numDecimal)) {
+      // `delta` can be NaN when re-fitting a zero-sized (e.g. hidden) chart
+      // produces degenerate ticks; keep Intl.NumberFormat from throwing below.
+      numDecimal = 0;
+    }
 
     const options = {notation, minimumFractionDigits: numDecimal, maximumFractionDigits: numDecimal};
     Object.assign(options, this.options.ticks.format);
