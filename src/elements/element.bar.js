@@ -162,7 +162,12 @@ export default class BarElement extends Element {
 
     if (outer.w !== inner.w || outer.h !== inner.h) {
       ctx.beginPath();
-      addRectPath(ctx, inflateRect(outer, inflateAmount, inner));
+      // Keep the border's outer edge at the bar bounds (no outward inflation),
+      // matching the pre-3.5.0 footprint. Only extend the border ring inward
+      // past the fill boundary so it underlaps the background fill, which keeps
+      // the border/fill seam closed (the artifact fixed in #9399) without making
+      // the border extend beyond the bar and look thicker than before 3.5.0.
+      addRectPath(ctx, outer);
       ctx.clip();
       addRectPath(ctx, inflateRect(inner, -inflateAmount, outer));
       ctx.fillStyle = options.borderColor;
@@ -170,7 +175,7 @@ export default class BarElement extends Element {
     }
 
     ctx.beginPath();
-    addRectPath(ctx, inflateRect(inner, inflateAmount, outer));
+    addRectPath(ctx, inner);
     ctx.fillStyle = options.backgroundColor;
     ctx.fill();
 
