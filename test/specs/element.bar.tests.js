@@ -64,4 +64,61 @@ describe('Bar element tests', function() {
 
 		expect(bar.getCenterPoint()).toEqual({x: 10, y: 7.5});
 	});
+
+	it('should default borderRadius to 0', function() {
+		expect(Chart.elements.BarElement.defaults.borderRadius).toBe(0);
+	});
+
+	it('should draw square corners when borderRadius is 0', function() {
+		var mockContext = window.createMockContext();
+		var bar = new Chart.elements.BarElement({
+			options: {
+				backgroundColor: '#000',
+				borderRadius: 0
+			},
+			base: 0,
+			width: 10,
+			height: 15,
+			x: 10,
+			y: 15
+		});
+
+		bar.draw(mockContext);
+
+		var calls = mockContext.getCalls();
+		expect(calls.filter(function(c) {
+			return c.name === 'arc';
+		}).length).toBe(0);
+		expect(calls.some(function(c) {
+			return c.name === 'rect';
+		})).toBe(true);
+	});
+
+	it('should draw rounded corners when borderRadius is set', function() {
+		var mockContext = window.createMockContext();
+		var bar = new Chart.elements.BarElement({
+			options: {
+				backgroundColor: '#000',
+				borderSkipped: false,
+				borderRadius: 5
+			},
+			base: 0,
+			width: 10,
+			height: 15,
+			x: 10,
+			y: 15
+		});
+
+		bar.draw(mockContext);
+
+		var arcs = mockContext.getCalls().filter(function(c) {
+			return c.name === 'arc';
+		});
+		// Four rounded corners are drawn as arcs.
+		expect(arcs.length).toBe(4);
+		// Radius is clamped to half of the smallest side (min(10, 15) / 2 = 5).
+		arcs.forEach(function(c) {
+			expect(c.args[2]).toBeCloseTo(5, 6);
+		});
+	});
 });

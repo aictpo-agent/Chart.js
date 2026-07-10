@@ -263,6 +263,12 @@ export interface IBarOptions extends ICommonOptions {
    * @default 'start'
    */
   borderSkipped: 'start' | 'end' | 'left' | 'right' | 'bottom' | 'top';
+
+  /**
+   * The bar border radius (in pixels).
+   * @default 0
+   */
+  borderRadius: number;
 }
 
 export interface IBarHoverOptions extends ICommonHoverOptions {}
