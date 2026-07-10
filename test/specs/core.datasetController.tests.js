@@ -787,6 +787,66 @@ describe('Chart.DatasetController', function() {
       expect(opts0.$shared).not.toBeTrue();
       expect(Object.isFrozen(opts0)).toBeFalse();
     });
+
+    it('should resolve indexable options at the current data index after shifting data', function() {
+      const chart = acquireChart({
+        type: 'line',
+        data: {
+          datasets: [{
+            data: [{x: 1, y: 1}, {x: 2, y: 2}, {x: 3, y: 3}, {x: 4, y: 4}],
+            backgroundColor: ['#f00', '#0f0', '#00f', '#ff0']
+          }]
+        },
+        options: {
+          scales: {
+            x: {type: 'linear'}
+          }
+        }
+      });
+
+      const meta = chart.getDatasetMeta(0);
+
+      // Sanity: colors track the data index before mutation
+      for (let i = 0; i < meta.data.length; i++) {
+        expect(meta.data[i].options.backgroundColor).toEqual(chart.data.datasets[0].backgroundColor[i]);
+      }
+
+      chart.data.datasets[0].data.shift();
+      chart.data.datasets[0].backgroundColor.shift();
+      chart.update();
+
+      // After shift, each surviving element must resolve the color at its new index
+      for (let i = 0; i < meta.data.length; i++) {
+        expect(meta.data[i].options.backgroundColor).toEqual(chart.data.datasets[0].backgroundColor[i]);
+      }
+    });
+
+    it('should provide the current data index to scriptable options after shifting data', function() {
+      const colors = ['#f00', '#0f0', '#00f', '#ff0'];
+      const chart = acquireChart({
+        type: 'line',
+        data: {
+          datasets: [{
+            data: [{x: 1, y: 1}, {x: 2, y: 2}, {x: 3, y: 3}, {x: 4, y: 4}],
+            backgroundColor: (ctx) => colors[ctx.dataIndex]
+          }]
+        },
+        options: {
+          scales: {
+            x: {type: 'linear'}
+          }
+        }
+      });
+
+      const meta = chart.getDatasetMeta(0);
+
+      chart.data.datasets[0].data.shift();
+      chart.update();
+
+      for (let i = 0; i < meta.data.length; i++) {
+        expect(meta.data[i].options.backgroundColor).toEqual(colors[i]);
+      }
+    });
   });
 
   describe('_resolveAnimations', function() {
