@@ -571,6 +571,65 @@ describe('Legend block tests', function() {
     });
   });
 
+  it('should align drawn multiline labels with their hitboxes for a vertical legend', function() {
+    // Regression for HOME-155: for a right/left legend with multi-line labels,
+    // the drawn labels advanced by `itemHeight` while the hitboxes advanced by
+    // `itemHeight + padding`, so each item after the first drifted up by one
+    // `padding` cumulatively — clicking/hovering item N hit item N-1.
+    const boxHeight = 12;
+    const chart = window.acquireChart({
+      type: 'doughnut',
+      data: {
+        labels: [
+          ['Red Test', 'Test line 2'],
+          ['Blue test', 'Test line 2'],
+          ['Yellow test', 'Test line 2'],
+          ['Green test', 'Test line 2'],
+          ['Purple test', 'Test line 2'],
+          ['Orange test', 'Test line 2'],
+        ],
+        datasets: [
+          {
+            data: [1, 2, 3, 4, 5, 6],
+            backgroundColor: ['#f00', '#00f', '#ff0', '#0f0', '#a0f', '#f80'],
+          },
+        ],
+      },
+      options: {
+        plugins: {
+          legend: {
+            position: 'right',
+            labels: {boxHeight: boxHeight},
+          },
+        },
+        aspectRatio: 1,
+      },
+    });
+
+    const legend = chart.legend;
+    expect(legend.legendHitBoxes.length).toBe(6);
+
+    // Capture the top y at which each legend box is actually drawn. With
+    // boxHeight === fontSize the box is drawn at the item's cursor.y, so the
+    // captured y equals the drawn top of each legend item.
+    const drawnTops = [];
+    const originalRect = legend.ctx.rect;
+    spyOn(legend.ctx, 'rect').and.callFake(function(x, y, w, h) {
+      if (h === boxHeight) {
+        drawnTops.push(y);
+      }
+      return originalRect.apply(this, arguments);
+    });
+    legend.draw();
+
+    expect(drawnTops.length).toBe(6);
+
+    // Every drawn box must coincide with its own hitbox — no cumulative drift.
+    legend.legendHitBoxes.forEach(function(hitBox, i) {
+      expect(drawnTops[i]).toBeCloseTo(hitBox.top, 4);
+    });
+  });
+
   it('should draw items with a custom boxHeight', function() {
     var chart = window.acquireChart(
       {
