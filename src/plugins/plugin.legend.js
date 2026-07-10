@@ -424,7 +424,12 @@ export class Legend extends Element {
 
       drawLegendBox(realX, y, legendItem);
 
-      x = _textX(textAlign, x + boxWidth + halfFontSize, me.right);
+      // A horizontal legend item is exactly as wide as its content, so there is
+      // no free space to align the label within - it always sits right after the
+      // box. Only vertical legends align the label inside their column (me.right).
+      // Using me.right for a horizontal rtl legend mirrored the label off-screen.
+      const textX = x + boxWidth + halfFontSize;
+      x = _textX(textAlign, textX, isHorizontal ? textX : me.right);
 
       // Fill the actual label
       fillText(rtlHelper.x(x), y, legendItem);
