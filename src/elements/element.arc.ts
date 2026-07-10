@@ -209,10 +209,10 @@ function drawArc(
   return endAngle;
 }
 
-function drawFullCircleBorders(ctx: CanvasRenderingContext2D, element: ArcElement, inner: boolean) {
+function drawFullCircleBorders(ctx: CanvasRenderingContext2D, element: ArcElement, offset: number, spacing: number, inner: boolean) {
   const {x, y, startAngle, pixelMargin, fullCircles} = element;
-  const outerRadius = Math.max(element.outerRadius - pixelMargin, 0);
-  const innerRadius = element.innerRadius + pixelMargin;
+  const outerRadius = Math.max(element.outerRadius + spacing + offset - pixelMargin, 0);
+  const innerRadius = element.innerRadius > 0 ? element.innerRadius + spacing + offset + pixelMargin : 0;
 
   let i;
 
@@ -258,7 +258,7 @@ function drawBorder(
   }
 
   if (element.fullCircles) {
-    drawFullCircleBorders(ctx, element, inner);
+    drawFullCircleBorders(ctx, element, offset, spacing, inner);
   }
 
   if (inner) {
