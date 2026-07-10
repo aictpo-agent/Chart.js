@@ -1,4 +1,4 @@
-import {isArray} from '../helpers/helpers.core';
+import {isArray, finiteOrDefault} from '../helpers/helpers.core';
 import {formatNumber} from '../helpers/helpers.intl';
 import {log10} from '../helpers/helpers.math';
 
@@ -45,7 +45,10 @@ const formatters = {
     }
 
     const logDelta = log10(Math.abs(delta));
-    const numDecimal = Math.max(Math.min(-1 * Math.floor(logDelta), 20), 0); // toFixed has a max of 20 decimal places
+    // when the delta is not finite (e.g. the chart is rendered in a collapsed/0-size
+    // container so tick values resolve to NaN), fall back to 0 decimals instead of
+    // passing NaN to Intl.NumberFormat, which throws a RangeError.
+    const numDecimal = finiteOrDefault(Math.max(Math.min(-1 * Math.floor(logDelta), 20), 0), 0); // toFixed has a max of 20 decimal places
 
     const options = {notation, minimumFractionDigits: numDecimal, maximumFractionDigits: numDecimal};
     Object.assign(options, this.options.ticks.format);

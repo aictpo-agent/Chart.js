@@ -104,5 +104,15 @@ describe('Test tick generators', function() {
       expect(Chart.Ticks.formatters.numeric.apply(scale, [1, 0, [{value: 1}]])).toEqual('1');
       expect(Chart.Ticks.formatters.numeric.apply(scale, [1, 0, [{value: 1}, {value: 1.01}]])).toEqual('1.00');
     });
+
+    it('should not throw when tick values are not finite', function() {
+      const scale = {chart: {options: {locale: 'en'}}, options: {ticks: {format: {}}}};
+      // A collapsed/0-size container makes tick values resolve to NaN; the derived
+      // decimal count must not be passed as NaN to Intl.NumberFormat (RangeError).
+      expect(function() {
+        Chart.Ticks.formatters.numeric.apply(scale, [NaN, 0, [{value: NaN}, {value: NaN}]]);
+      }).not.toThrow();
+      expect(typeof Chart.Ticks.formatters.numeric.apply(scale, [NaN, 0, [{value: NaN}, {value: NaN}]])).toBe('string');
+    });
   });
 });
