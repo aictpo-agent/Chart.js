@@ -1,6 +1,6 @@
 import Element from '../core/core.element';
 import {_angleBetween, getAngleFromPoint, TAU, HALF_PI, valueOrDefault} from '../helpers/index';
-import {PI, _isBetween, _limitValue} from '../helpers/helpers.math';
+import {PI, _isBetween, _limitValue, almostEquals} from '../helpers/helpers.math';
 import {_readValueToProps} from '../helpers/helpers.options';
 import type {ArcOptions, Point} from '../../types';
 
@@ -67,6 +67,27 @@ function rThetaToXY(r: number, theta: number, x: number, y: number) {
 
 
 /**
+ * Path a complete circle (single non-zero value) as self-contained outer and
+ * inner sub-paths, without any radial edge between them. Radial edges would
+ * leave a visible seam/border line once the arc is offset (e.g. hoverOffset).
+ * See ticket HOME-161.
+ */
+function pathFullCircle(
+  ctx: CanvasRenderingContext2D,
+  element: ArcElement,
+  outerRadius: number,
+  innerRadius: number,
+) {
+  const {x, y, startAngle: start} = element;
+
+  ctx.arc(x, y, outerRadius, start, start + TAU);
+  if (innerRadius > 0) {
+    ctx.moveTo(x + innerRadius * Math.cos(start + TAU), y + innerRadius * Math.sin(start + TAU));
+    ctx.arc(x, y, innerRadius, start + TAU, start, true);
+  }
+}
+
+/**
  * Path the arc, respecting the border radius
  *
  * 8 points of interest exist around the arc segment.
@@ -127,6 +148,11 @@ function pathArc(
   const innerEndAdjustedAngle = endAngle - innerEnd / innerEndAdjustedRadius;
 
   ctx.beginPath();
+
+  if (circular && alpha >= TAU) {
+    pathFullCircle(ctx, element, outerRadius, innerRadius);
+    return;
+  }
 
   if (circular) {
     // The first arc segment from point 1 to point 2
@@ -369,7 +395,14 @@ export default class ArcElement extends Element<ArcProps, ArcOptions> {
     const spacing = (options.spacing || 0) / 2;
     const circular = options.circular;
     this.pixelMargin = (options.borderAlign === 'inner') ? 0.33 : 0;
-    this.fullCircles = circumference > TAU ? Math.floor(circumference / TAU) : 0;
+    // A circumference computed for a single full-circle value can land marginally
+    // over TAU due to floating-point error (e.g. TAU + ~1e-15). Treating that as
+    // more than one full circle leaves a sub-pixel remainder that renders as a
+    // seam and draws the border on the non-offset "initial" circle. Snap the noise
+    // so a lone full circle draws through the regular (offset-aware) path. HOME-161
+    this.fullCircles = circumference > TAU && !almostEquals(circumference, TAU, 1e-6)
+      ? Math.floor(circumference / TAU)
+      : 0;
 
     if (circumference === 0 || this.innerRadius < 0 || this.outerRadius < 0) {
       return;
