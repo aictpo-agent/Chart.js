@@ -96,4 +96,47 @@ describe('Test tick generators', function() {
     expect(xLabels).toEqual(['0.1', '0.2', '0.3', '0.4', '0.5', '0.6', '0.7', '0.8', '0.9', '1']);
     expect(yLabels).toEqual(['0.1', '0.2', '0.3', '0.4', '0.5', '0.6', '0.7', '0.8', '0.9', '1']);
   });
+
+  it('Should format a single tick without throwing', function() {
+    var scale = {
+      chart: {options: {locale: 'en-US'}},
+      options: {ticks: {}}
+    };
+    var label;
+
+    expect(function() {
+      label = Chart.Ticks.formatters.numeric.call(scale, 17.8, 0, [{value: 17.8}]);
+    }).not.toThrow();
+    expect(label).toBe('17.8');
+  });
+
+  it('Should render a scale that produces a single tick without throwing', function() {
+    var chart;
+
+    expect(function() {
+      chart = window.acquireChart({
+        type: 'scatter',
+        data: {
+          datasets: [{
+            data: [{x: 12, y: 17.8}, {x: 13, y: 19}]
+          }]
+        },
+        options: {
+          plugins: {
+            legend: false
+          },
+          scales: {
+            y: {
+              type: 'linear',
+              min: 17.8,
+              max: 17.8
+            }
+          }
+        }
+      });
+    }).not.toThrow();
+
+    expect(chart.scales.y.ticks.length).toBe(1);
+    expect(getLabels(chart.scales.y)).toEqual(['17.8']);
+  });
 });
