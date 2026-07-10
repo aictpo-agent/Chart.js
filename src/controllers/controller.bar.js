@@ -538,7 +538,9 @@ export default class BarController extends DatasetController {
 
     size = head - base;
 
+    let extended = false;
     if (Math.abs(size) < minBarLength) {
+      extended = true;
       size = barSign(size, vScale, actualBase) * minBarLength;
       if (value === actualBase) {
         base -= size / 2;
@@ -551,6 +553,23 @@ export default class BarController extends DatasetController {
       base += halfGrid;
       size -= halfGrid;
     }
+
+    if (extended) {
+      // Keep a minBarLength-extended bar within the scale's drawable area. A bar
+      // centered on a baseline that sits at the chart edge (e.g. a 0 value on a
+      // beginAtZero axis) would otherwise overflow the edge and be clipped,
+      // flattening the rounded corners on that side. Shift it inward when it
+      // overflows; this is a no-op for bars that already fit.
+      const spanStart = Math.min(base, base + size);
+      const spanEnd = Math.max(base, base + size);
+      if (spanStart < vScale._startPixel) {
+        base += vScale._startPixel - spanStart;
+      } else if (spanEnd > vScale._endPixel) {
+        base -= spanEnd - vScale._endPixel;
+      }
+    }
+
+    head = base + size;
 
     return {
       size,
