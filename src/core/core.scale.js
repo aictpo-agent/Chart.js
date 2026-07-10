@@ -1127,7 +1127,8 @@ export default class Scale extends Element {
   _autoSkip(ticks) {
     const me = this;
     const tickOpts = me.options.ticks;
-    const ticksLimit = tickOpts.maxTicksLimit || me._length / me._tickSize();
+    const maxTicksLimit = me._length / me._tickSize();
+    const ticksLimit = tickOpts.maxTicksLimit ? Math.min(tickOpts.maxTicksLimit, maxTicksLimit) : maxTicksLimit;
     const majorIndices = tickOpts.major.enabled ? getMajorIndices(ticks) : [];
     const numMajorIndices = majorIndices.length;
     const first = majorIndices[0];

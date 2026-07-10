@@ -759,6 +759,47 @@ describe('Linear Scale', function() {
     expect(getLabels(chart.scales.y)).toEqual(['0.3', '0.8', '1.3', '1.8', '2.3', '2.8']);
   });
 
+  it('Should not display more ticks than fit on a short axis when maxTicksLimit is set', function() {
+    // https://aictpo.atlassian.net/browse/HOME-166 - multi-dataset bar chart with
+    // large y values on a short/wide canvas: maxTicksLimit must not override the
+    // physical fit-based limit, otherwise the y-axis labels overlap.
+    var chart = window.acquireChart({
+      type: 'bar',
+      data: {
+        labels: ['2019', '2018', '2017'],
+        datasets: [
+          {data: [50000000, 90000000, 40000000]},
+          {data: [90000000, 85000000, 15000000]},
+          {data: [45000000, 20000000, 75000000]}
+        ]
+      },
+      options: {
+        scales: {
+          y: {
+            beginAtZero: true,
+            ticks: {
+              maxTicksLimit: 11
+            }
+          }
+        }
+      }
+    }, {
+      canvas: {
+        height: 150,
+        width: 600
+      }
+    });
+
+    var scale = chart.scales.y;
+    // The physical number of labels that fit in the available axis length.
+    var fitLimit = scale._length / scale._tickSize();
+
+    // Auto-skip must keep the displayed ticks within what actually fits,
+    // never up to the full maxTicksLimit when that would overlap.
+    expect(getLabels(scale).length).toBeLessThanOrEqual(Math.ceil(fitLimit));
+    expect(getLabels(scale).length).toBeLessThan(9);
+  });
+
   it('Should bound to data', function() {
     var chart = window.acquireChart({
       type: 'line',
