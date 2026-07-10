@@ -156,6 +156,39 @@ function addNormalRectPath(ctx, rect) {
   ctx.rect(rect.x, rect.y, rect.w, rect.h);
 }
 
+/**
+ * Inflate a rectangle outward by `amount` on every edge that is *not* shared
+ * with `refRect`. Shared edges (e.g. the border edge common to the inner and
+ * outer rects) are left untouched so borders keep their thickness, and the
+ * `radius` is carried through unchanged so rounded corners still render.
+ *
+ * Filled bars are drawn at their exact float pixel boundaries, so two adjacent
+ * bars share an edge that can fall on a fractional pixel column. The canvas
+ * anti-aliases that column and neither bar paints it fully, leaving a faint,
+ * uneven seam between bars (most visible at a non-integer devicePixelRatio and
+ * with categoryPercentage/barPercentage of 1). Growing each fill outward by a
+ * fraction of a pixel makes neighbours overlap on the shared column so it is
+ * painted solid.
+ * @param {object} rect Bounding rect to inflate
+ * @param {number} amount Amount to inflate each free edge by (can be negative)
+ * @param {object} [refRect] Reference rect; edges equal to it are not moved
+ * @return {object} the inflated rect
+ * @private
+ */
+function inflateRect(rect, amount, refRect = {}) {
+  const x = rect.x !== refRect.x ? -amount : 0;
+  const y = rect.y !== refRect.y ? -amount : 0;
+  const w = (rect.x + rect.w !== refRect.x + refRect.w ? amount : 0) - x;
+  const h = (rect.y + rect.h !== refRect.y + refRect.h ? amount : 0) - y;
+  return {
+    x: rect.x + x,
+    y: rect.y + y,
+    w: rect.w + w,
+    h: rect.h + h,
+    radius: rect.radius
+  };
+}
+
 export default class BarElement extends Element {
 
   constructor(cfg) {
@@ -176,20 +209,25 @@ export default class BarElement extends Element {
     const options = this.options;
     const {inner, outer} = boundingRects(this);
     const addRectPath = hasRadius(outer.radius) ? addRoundedRectPath : addNormalRectPath;
+    // Grow each filled rect by a fraction of a pixel on its free edges so that
+    // adjacent bars overlap and the shared (fractional) pixel column between
+    // them is painted solid instead of anti-aliased into a faint seam. See
+    // inflateRect for details.
+    const inflateAmount = 0.33;
 
     ctx.save();
 
     if (outer.w !== inner.w || outer.h !== inner.h) {
       ctx.beginPath();
-      addRectPath(ctx, outer);
+      addRectPath(ctx, inflateRect(outer, inflateAmount, inner));
       ctx.clip();
-      addRectPath(ctx, inner);
+      addRectPath(ctx, inflateRect(inner, -inflateAmount, outer));
       ctx.fillStyle = options.borderColor;
       ctx.fill('evenodd');
     }
 
     ctx.beginPath();
-    addRectPath(ctx, inner);
+    addRectPath(ctx, inflateRect(inner, inflateAmount));
     ctx.fillStyle = options.backgroundColor;
     ctx.fill();
 
