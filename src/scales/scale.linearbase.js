@@ -123,7 +123,13 @@ function generateTicks(generationOptions, dataRange) {
   }
 
   for (; j < numSpaces; ++j) {
-    ticks.push({value: Math.round((niceMin + j * spacing) * factor) / factor});
+    const tickValue = Math.round((niceMin + j * spacing) * factor) / factor;
+    if (maxDefined && !includeBounds && tickValue > max) {
+      // When bounds aren't included and a defined max exists, don't emit ticks
+      // beyond it (FP error in numSpaces can otherwise overshoot the range).
+      break;
+    }
+    ticks.push({value: tickValue});
   }
 
   if (maxDefined && includeBounds && niceMax !== max) {

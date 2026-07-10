@@ -707,6 +707,30 @@ describe('Linear Scale', function() {
     expect(chart.scales.y.ticks.length).toBeLessThanOrEqual(1000);
   });
 
+  it('Should not generate a tick beyond max when includeBounds is false', function() {
+    var chart = window.acquireChart({
+      type: 'scatter',
+      options: {
+        scales: {
+          x: {
+            type: 'linear',
+            min: 2.404e-8,
+            max: 2.4141e-8,
+            ticks: {
+              includeBounds: false
+            }
+          }
+        }
+      }
+    });
+
+    var xScale = chart.scales.x;
+    xScale.getTicks().forEach(function(tick) {
+      expect(tick.value).toBeLessThanOrEqual(2.4141e-8);
+    });
+    expect(xScale.max).toBe(2.4141e-8);
+  });
+
   it('Should create decimal steps if stepSize is a decimal number', function() {
     var chart = window.acquireChart({
       type: 'bar',
