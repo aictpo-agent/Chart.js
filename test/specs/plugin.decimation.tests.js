@@ -179,5 +179,62 @@ describe('Plugin.decimation', function() {
       expect(chart.data.datasets[0].data[3].x).toBe(originalData[5].x);
       expect(chart.data.datasets[0].data[4].x).toBe(originalData[6].x);
     });
+
+    it('should not crash when chart.width is fractional (non-integer devicePixelRatio + odd width)', function() {
+      // https://aictpo.atlassian.net/browse/HOME-176
+      // With a non-integer devicePixelRatio and an odd device-pixel width,
+      // retinaScale leaves chart.width fractional (e.g. floor(23 * 1.25) / 1.25 = 22.4).
+      // That makes the implicit LTTB sample count fractional, so the decimation loop
+      // runs one extra iteration and indexes past the data array (data[j] === undefined).
+      const data = [];
+      for (let i = 0; i < 80; i++) {
+        data.push({x: i, y: Math.sin(i)});
+      }
+
+      var chart = window.acquireChart({
+        type: 'line',
+        data: {
+          datasets: [{
+            data: data,
+            label: 'dataset1'
+          }]
+        },
+        options: {
+          parsing: false,
+          devicePixelRatio: 1.25,
+          scales: {
+            x: {
+              type: 'linear'
+            }
+          },
+          plugins: {
+            decimation: {
+              enabled: true,
+              algorithm: 'lttb',
+              threshold: 10
+            }
+          }
+        }
+      }, {
+        canvas: {
+          height: 23,
+          width: 23
+        },
+        wrapper: {
+          height: 23,
+          width: 23
+        }
+      });
+
+      // chart.width is fractional here, exercising the reported crash path.
+      expect(chart.width % 1).not.toBe(0);
+      const decimated = chart.data.datasets[0].data;
+      // Decimation ran (fewer than the original points) and produced only valid points.
+      expect(decimated.length).toBeLessThan(80);
+      expect(decimated.length).toBeGreaterThan(0);
+      decimated.forEach(function(point) {
+        expect(point).not.toBeUndefined();
+      });
+    });
   });
 });
