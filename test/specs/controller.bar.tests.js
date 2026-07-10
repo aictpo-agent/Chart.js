@@ -692,7 +692,7 @@ describe('Chart.controllers.bar', function() {
 
     expect(bar1.x).toBeCloseToPixel(179);
     expect(bar1.y).toBeCloseToPixel(114);
-    expect(bar2.x).toBeCloseToPixel(435);
+    expect(bar2.x).toBeCloseToPixel(432);
     expect(bar2.y).toBeCloseToPixel(0);
   });
 

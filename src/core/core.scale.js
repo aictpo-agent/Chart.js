@@ -178,6 +178,52 @@ function getTickMarkLength(options) {
 }
 
 /**
+ * Horizontal overflow (in pixels) of a single point marker: its radius plus
+ * border. The hover radius is intentionally excluded — it is transient and the
+ * dataset clipping already allows drawing it beyond the chart area.
+ * @param {object} options - resolved point element options
+ * @return {number}
+ */
+function getPointOverflow(options) {
+  const radius = options.radius || 0;
+  const borderWidth = radius && options.borderWidth || 0;
+  return radius + borderWidth;
+}
+
+/**
+ * Returns the horizontal overflow (in pixels) of the first/last data markers of
+ * the datasets indexed by the given scale — i.e. the radius (plus border) of the
+ * end points of a line/scatter chart. Used to reserve layout space so that end
+ * points are not cropped by the canvas edge. Only the point markers are counted
+ * (not the line/bar border — a line stroke does not overflow horizontally past
+ * its end point), and only datasets for which this scale is the index (data)
+ * scale, since element overflow occurs at the first/last data point.
+ * @param {object} scale
+ * @return {number}
+ */
+function getElementOverflow(scale) {
+  const metas = scale.getMatchingVisibleMetas();
+  let overflow = 0;
+
+  for (let i = 0, ilen = metas.length; i < ilen; ++i) {
+    const meta = metas[i];
+    const data = meta.data;
+    // Ignore value scales and element types without a point marker (e.g. bars).
+    if (meta.iScale !== scale || !data || !data.length || !meta.controller.dataElementType
+        || meta.controller.dataElementType.id !== 'point') {
+      continue;
+    }
+    const controller = meta.controller;
+    // Options may not be resolved yet when this runs from the layout pass, so
+    // resolve them on demand rather than reading live element options.
+    const first = getPointOverflow(controller.resolveDataElementOptions(0));
+    const last = getPointOverflow(controller.resolveDataElementOptions(data.length - 1));
+    overflow = Math.max(overflow, first, last);
+  }
+  return overflow;
+}
+
+/**
  * @param {object} options
  */
 function getTitleHeight(options, fallback) {
@@ -920,6 +966,24 @@ export default class Scale extends Element {
 
         me.paddingTop = paddingTop;
         me.paddingBottom = paddingBottom;
+      }
+    }
+
+    if (isHorizontal) {
+      // Reserve space at the ends of a horizontal axis for element overflow
+      // (e.g. the radius of the first/last points of a line/scatter dataset) so
+      // that end data points are drawn fully instead of being clipped by the
+      // canvas edge. Only reserve on edges where the overflow is actually
+      // allowed (undefined min/max), mirroring the dataset clipping in
+      // core.datasetController (`scaleClip`), and take the max so we never add
+      // on top of existing label/user padding.
+      const overflow = getElementOverflow(me);
+      if (overflow) {
+        const reverse = opts.reverse;
+        const startPadding = opts.min === undefined ? overflow : 0;
+        const endPadding = opts.max === undefined ? overflow : 0;
+        me.paddingLeft = Math.max(me.paddingLeft, reverse ? endPadding : startPadding);
+        me.paddingRight = Math.max(me.paddingRight, reverse ? startPadding : endPadding);
       }
     }
 

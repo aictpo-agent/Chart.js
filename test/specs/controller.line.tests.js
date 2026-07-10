@@ -142,7 +142,7 @@ describe('Chart.controllers.line', function() {
     expect(meta._parsed.length).toBe(2);
 
     [
-      {x: 0, y: 512},
+      {x: 4, y: 512},
       {x: 171, y: 0}
     ].forEach(function(expected, i) {
       expect(meta.data[i].x).toBeCloseToPixel(expected.x);
@@ -192,7 +192,7 @@ describe('Chart.controllers.line', function() {
     var meta = chart.getDatasetMeta(0);
     // 1 point
     var point = meta.data[0];
-    expect(point.x).toBeCloseToPixel(0);
+    expect(point.x).toBeCloseToPixel(4);
 
     // 2 points
     chart.data.labels = ['One', 'Two'];
@@ -201,8 +201,8 @@ describe('Chart.controllers.line', function() {
 
     var points = meta.data;
 
-    expect(points[0].x).toBeCloseToPixel(0);
-    expect(points[1].x).toBeCloseToPixel(512);
+    expect(points[0].x).toBeCloseToPixel(4);
+    expect(points[1].x).toBeCloseToPixel(508);
 
     // 3 points
     chart.data.labels = ['One', 'Two', 'Three'];
@@ -211,9 +211,9 @@ describe('Chart.controllers.line', function() {
 
     points = meta.data;
 
-    expect(points[0].x).toBeCloseToPixel(0);
+    expect(points[0].x).toBeCloseToPixel(4);
     expect(points[1].x).toBeCloseToPixel(256);
-    expect(points[2].x).toBeCloseToPixel(512);
+    expect(points[2].x).toBeCloseToPixel(508);
 
     // 4 points
     chart.data.labels = ['One', 'Two', 'Three', 'Four'];
@@ -222,10 +222,10 @@ describe('Chart.controllers.line', function() {
 
     points = meta.data;
 
-    expect(points[0].x).toBeCloseToPixel(0);
+    expect(points[0].x).toBeCloseToPixel(4);
     expect(points[1].x).toBeCloseToPixel(171);
     expect(points[2].x).toBeCloseToPixel(340);
-    expect(points[3].x).toBeCloseToPixel(512);
+    expect(points[3].x).toBeCloseToPixel(508);
   });
 
   it('should update elements when the y scale is stacked', function() {
@@ -261,10 +261,10 @@ describe('Chart.controllers.line', function() {
     var meta0 = chart.getDatasetMeta(0);
 
     [
-      {x: 0, y: 146},
+      {x: 4, y: 146},
       {x: 171, y: 439},
       {x: 341, y: 146},
-      {x: 512, y: 439}
+      {x: 508, y: 439}
     ].forEach(function(values, i) {
       expect(meta0.data[i].x).toBeCloseToPixel(values.x);
       expect(meta0.data[i].y).toBeCloseToPixel(values.y);
@@ -273,10 +273,10 @@ describe('Chart.controllers.line', function() {
     var meta1 = chart.getDatasetMeta(1);
 
     [
-      {x: 0, y: 0},
+      {x: 4, y: 0},
       {x: 171, y: 73},
       {x: 341, y: 146},
-      {x: 512, y: 497}
+      {x: 508, y: 497}
     ].forEach(function(values, i) {
       expect(meta1.data[i].x).toBeCloseToPixel(values.x);
       expect(meta1.data[i].y).toBeCloseToPixel(values.y);
@@ -326,10 +326,10 @@ describe('Chart.controllers.line', function() {
     var meta0 = chart.getDatasetMeta(0);
 
     [
-      {x: 0, y: 146},
+      {x: 4, y: 146},
       {x: 171, y: 439},
       {x: 341, y: 146},
-      {x: 512, y: 439}
+      {x: 508, y: 439}
     ].forEach(function(values, i) {
       expect(meta0.data[i].x).toBeCloseToPixel(values.x);
       expect(meta0.data[i].y).toBeCloseToPixel(values.y);
@@ -338,10 +338,10 @@ describe('Chart.controllers.line', function() {
     var meta1 = chart.getDatasetMeta(1);
 
     [
-      {x: 0, y: 0},
+      {x: 4, y: 0},
       {x: 171, y: 73},
       {x: 341, y: 146},
-      {x: 512, y: 497}
+      {x: 508, y: 497}
     ].forEach(function(values, i) {
       expect(meta1.data[i].x).toBeCloseToPixel(values.x);
       expect(meta1.data[i].y).toBeCloseToPixel(values.y);
@@ -406,10 +406,10 @@ describe('Chart.controllers.line', function() {
     var meta0 = chart.getDatasetMeta(0);
 
     [
-      {x: 0, y: 146},
+      {x: 4, y: 146},
       {x: 171, y: 439},
       {x: 341, y: 146},
-      {x: 512, y: 439}
+      {x: 508, y: 439}
     ].forEach(function(values, i) {
       expect(meta0.data[i].x).toBeCloseToPixel(values.x);
       expect(meta0.data[i].y).toBeCloseToPixel(values.y);
@@ -418,10 +418,10 @@ describe('Chart.controllers.line', function() {
     var meta1 = chart.getDatasetMeta(1);
 
     [
-      {x: 0, y: 0},
+      {x: 4, y: 0},
       {x: 171, y: 73},
       {x: 341, y: 146},
-      {x: 512, y: 497}
+      {x: 508, y: 497}
     ].forEach(function(values, i) {
       expect(meta1.data[i].x).toBeCloseToPixel(values.x);
       expect(meta1.data[i].y).toBeCloseToPixel(values.y);
@@ -462,10 +462,10 @@ describe('Chart.controllers.line', function() {
     var meta0 = chart.getDatasetMeta(0);
 
     [
-      {x: 0, y: 146},
+      {x: 4, y: 146},
       {x: 171, y: 439},
       {x: 341, y: 146},
-      {x: 512, y: 439}
+      {x: 508, y: 439}
     ].forEach(function(values, i) {
       expect(meta0.data[i].x).toBeCloseToPixel(values.x);
       expect(meta0.data[i].y).toBeCloseToPixel(values.y);
@@ -474,10 +474,10 @@ describe('Chart.controllers.line', function() {
     var meta1 = chart.getDatasetMeta(1);
 
     [
-      {x: 0, y: 0},
+      {x: 4, y: 0},
       {x: 171, y: 73},
       {x: 341, y: 146},
-      {x: 512, y: 497}
+      {x: 508, y: 497}
     ].forEach(function(values, i) {
       expect(meta1.data[i].x).toBeCloseToPixel(values.x);
       expect(meta1.data[i].y).toBeCloseToPixel(values.y);
@@ -899,5 +899,53 @@ describe('Chart.controllers.line', function() {
       });
     }
     expect(createChart).not.toThrow();
+  });
+
+  describe('index scale end-point overflow', function() {
+    // https://github.com/chartjs/Chart.js/issues/6371 — the first/last data
+    // point of a line chart was cropped at the canvas edge because the layout
+    // reserved no horizontal space for the point radius.
+    function makeChart(scaleOptions) {
+      return window.acquireChart({
+        type: 'line',
+        data: {
+          labels: ['a', 'b', 'c', 'd'],
+          datasets: [{data: [1, 2, 3, 4], pointRadius: 6, borderWidth: 4}]
+        },
+        options: {
+          responsive: false,
+          animation: false,
+          scales: {
+            x: Object.assign({ticks: {display: false}}, scaleOptions),
+            y: {display: false}
+          }
+        }
+      }, {canvas: {width: 400, height: 200}});
+    }
+
+    it('should reserve horizontal padding for the end points so they are not clipped', function() {
+      const chart = makeChart();
+      const overflow = chart.getDatasetMeta(0).controller.getMaxOverflow();
+      const scale = chart.scales.x;
+
+      // radius (6) + borderWidth (4) = 10; overflow is half the point size
+      expect(overflow).toBe(10);
+      expect(scale.paddingLeft).toBeGreaterThanOrEqual(overflow);
+      expect(scale.paddingRight).toBeGreaterThanOrEqual(overflow);
+
+      // The last point sits inside the chart area far enough that its full
+      // radius stays within the canvas.
+      const points = chart.getDatasetMeta(0).data;
+      expect(points[points.length - 1].x + overflow).toBeLessThanOrEqual(chart.width);
+      expect(points[0].x - overflow).toBeGreaterThanOrEqual(0);
+    });
+
+    it('should not reserve overflow padding on an edge bounded by min/max', function() {
+      const chart = makeChart({min: 0, max: 3});
+      const scale = chart.scales.x;
+      // Points on an explicitly bounded axis are intentionally clippable.
+      expect(scale.paddingLeft).toBe(0);
+      expect(scale.paddingRight).toBe(0);
+    });
   });
 });
