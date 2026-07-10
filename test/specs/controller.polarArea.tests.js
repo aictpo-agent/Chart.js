@@ -48,6 +48,38 @@ describe('Chart.controllers.polarArea', function() {
     expect(meta.data[3] instanceof Chart.elements.ArcElement).toBe(true);
   });
 
+  it('should set a full-circle circumference on a single-element arc so its whole area is interactive', async function() {
+    // https://aictpo.atlassian.net/browse/HOME-182
+    // A single-item polar area fills the entire circle. Without a `circumference`
+    // set on the arc, only the ~1-2px leading edge was hit-sensitive.
+    var chart = window.acquireChart({
+      type: 'polarArea',
+      data: {
+        labels: ['only'],
+        datasets: [{data: [10]}]
+      },
+      options: {
+        animation: false,
+        plugins: {legend: false, title: false}
+      }
+    });
+
+    var arc = chart.getDatasetMeta(0).data[0];
+    expect(arc.circumference).toBeCloseTo(2 * Math.PI, 6);
+
+    // A point well inside the filled area, away from the leading edge (which
+    // points straight up from the center), must be in range.
+    var interiorX = arc.x + 30;
+    var interiorY = arc.y + 30;
+    expect(arc.inRange(interiorX, interiorY, true)).toBe(true);
+
+    // ...and the full interaction pipeline (hover/tooltip) picks it up there.
+    await jasmine.triggerMouseEvent(chart, 'mousemove', {x: interiorX, y: interiorY});
+    var active = chart.getActiveElements();
+    expect(active.length).toBe(1);
+    expect(active[0].element).toBe(arc);
+  });
+
   it('should draw all elements', function() {
     var chart = window.acquireChart({
       type: 'polarArea',

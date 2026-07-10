@@ -88,6 +88,7 @@ export default class PolarAreaController extends DatasetController {
         outerRadius,
         startAngle,
         endAngle,
+        circumference: endAngle - startAngle,
         options: this.resolveDataElementOptions(i, arc.active ? 'active' : mode)
       };
 
@@ -133,7 +134,7 @@ PolarAreaController.defaults = {
   animations: {
     numbers: {
       type: 'number',
-      properties: ['x', 'y', 'startAngle', 'endAngle', 'innerRadius', 'outerRadius']
+      properties: ['x', 'y', 'startAngle', 'endAngle', 'innerRadius', 'outerRadius', 'circumference']
     },
   },
   indexAxis: 'r',
