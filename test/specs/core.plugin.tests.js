@@ -343,4 +343,50 @@ describe('Chart.plugins', function() {
 			expect(plugin.hook).not.toHaveBeenCalled();
 		});
 	});
+
+	describe('plugin lifecycle', function() {
+		// https://aictpo.atlassian.net/browse/HOME-96
+		// Registering a global plugin invalidates the descriptor cache, and the
+		// subsequent chart.update() invalidates it again before it is rebuilt. If
+		// invalidate() is not idempotent, the second call wipes the stashed previous
+		// cache, so the rebuild treats every plugin as new and re-fires `start` —
+		// duplicating the legend and title layout boxes.
+		it('should not re-fire the start hook (nor duplicate legend/title boxes) on register + update', function() {
+			var plugin = {id: 'home96', start: function() {}, stop: function() {}};
+			spyOn(plugin, 'start').and.callThrough();
+
+			var chart = window.acquireChart({
+				type: 'pie',
+				data: {labels: ['a', 'b'], datasets: [{data: [1, 2]}]},
+				options: {
+					plugins: {
+						title: {display: true, text: 'title'},
+						legend: {display: true}
+					}
+				},
+				plugins: [plugin]
+			});
+
+			function countBoxes(instance) {
+				var ctor = instance.constructor;
+				return chart.boxes.filter(function(box) {
+					return box instanceof ctor;
+				}).length;
+			}
+
+			expect(plugin.start.calls.count()).toBe(1);
+			expect(countBoxes(chart.legend)).toBe(1);
+			expect(countBoxes(chart.titleBlock)).toBe(1);
+
+			var globalPlugin = {id: 'home96global', hook: function() {}};
+			Chart.register(globalPlugin);
+			chart.update();
+
+			expect(plugin.start.calls.count()).toBe(1);
+			expect(countBoxes(chart.legend)).toBe(1);
+			expect(countBoxes(chart.titleBlock)).toBe(1);
+
+			Chart.unregister(globalPlugin);
+		});
+	});
 });

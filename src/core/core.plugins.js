@@ -58,8 +58,15 @@ export default class PluginService {
 	}
 
 	invalidate() {
-		this._oldCache = this._cache;
-		this._cache = undefined;
+		// Only snapshot the previous cache when there is a live cache to snapshot.
+		// This keeps invalidate() idempotent: repeated calls before the cache is
+		// rebuilt must not wipe `_oldCache`, otherwise the next rebuild would treat
+		// every plugin as new and re-fire their `start` hook (e.g. duplicating the
+		// legend/title layout boxes). https://aictpo.atlassian.net/browse/HOME-96
+		if (this._cache) {
+			this._oldCache = this._cache;
+			this._cache = undefined;
+		}
 	}
 
 	/**
