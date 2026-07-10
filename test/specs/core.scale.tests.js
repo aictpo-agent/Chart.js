@@ -594,4 +594,44 @@ describe('Core.scale', function() {
       expect(chart.scales.y.max).toEqual(10);
     });
   });
+
+  describe('ticks.align: "inner"', function() {
+    function makeChart(align, extraX) {
+      return window.acquireChart({
+        type: 'line',
+        data: {
+          labels: ['Label1', 'Label2', 'Label3', 'Label4'],
+          datasets: [{data: [1, 2, 3, 4]}]
+        },
+        options: {
+          scales: {
+            x: Object.assign({type: 'category', ticks: {align: align}}, extraX)
+          }
+        }
+      });
+    }
+
+    it('should not reserve half-label edge padding and should pull first/last labels inside the chart area', function() {
+      const center = makeChart('center');
+      const inner = makeChart('inner');
+
+      // 'center' reserves half of the first/last label width on each edge; 'inner' does not,
+      // so the plot renders edge-to-edge (only the base tick padding remains).
+      expect(inner.scales.x.paddingLeft).toBeLessThan(center.scales.x.paddingLeft);
+      expect(inner.scales.x.paddingRight).toBeLessThan(center.scales.x.paddingRight);
+
+      // First label is left-aligned, last is right-aligned, intermediate stay centered.
+      const items = inner.scales.x._computeLabelItems(inner.chartArea);
+      expect(items[0].textAlign).toBe('left');
+      expect(items[items.length - 1].textAlign).toBe('right');
+      expect(items[1].textAlign).toBe('center');
+    });
+
+    it('should swap first/last alignment when the axis is reversed', function() {
+      const chart = makeChart('inner', {reverse: true});
+      const items = chart.scales.x._computeLabelItems(chart.chartArea);
+      expect(items[0].textAlign).toBe('right');
+      expect(items[items.length - 1].textAlign).toBe('left');
+    });
+  });
 });
