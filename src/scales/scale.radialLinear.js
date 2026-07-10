@@ -368,10 +368,8 @@ export default class RadialLinearScale extends LinearScaleBase {
   }
 
   getIndexAngle(index) {
-    const chart = this.chart;
-    const angleMultiplier = TAU / chart.data.labels.length;
-    const options = chart.options || {};
-    const startAngle = options.startAngle || 0;
+    const angleMultiplier = TAU / this.chart.data.labels.length;
+    const startAngle = this.options.startAngle || 0;
 
     return _normalizeAngle(index * angleMultiplier + toRadians(startAngle));
   }
@@ -552,6 +550,8 @@ RadialLinearScale.defaults = {
   // Boolean - Whether to animate scaling the chart from the centre
   animate: true,
   position: 'chartArea',
+
+  startAngle: 0,
 
   angleLines: {
     display: true,

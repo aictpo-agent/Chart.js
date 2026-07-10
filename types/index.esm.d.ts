@@ -345,12 +345,6 @@ export interface PolarAreaControllerDatasetOptions extends DoughnutControllerDat
 export type PolarAreaAnimationOptions = DoughnutAnimationOptions;
 
 export interface PolarAreaControllerChartOptions {
-  /**
-   * Starting angle to draw arcs for the first item in a dataset. In degrees, 0 is at top.
-   * @default 0
-   */
-  startAngle: number;
-
   animation: PolarAreaAnimationOptions;
 }
 
@@ -2958,6 +2952,12 @@ export const TimeSeriesScale: ChartComponent & {
 
 export type RadialLinearScaleOptions = CoreScaleOptions & {
   animate: boolean;
+
+  /**
+   * Starting angle of the scale. In degrees, 0 is at the top.
+   * @default 0
+   */
+  startAngle: number;
 
   angleLines: {
     /**

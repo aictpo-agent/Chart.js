@@ -51,7 +51,7 @@ export default class PolarAreaController extends DatasetController {
     const scale = me._cachedMeta.rScale;
     const centerX = scale.xCenter;
     const centerY = scale.yCenter;
-    const datasetStartAngle = getStartAngleRadians(opts.startAngle);
+    const datasetStartAngle = getStartAngleRadians(scale.options.startAngle);
     let angle = datasetStartAngle;
     let i;
 
@@ -132,7 +132,6 @@ PolarAreaController.defaults = {
     },
   },
   indexAxis: 'r',
-  startAngle: 0,
 };
 
 /**
