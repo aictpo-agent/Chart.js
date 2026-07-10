@@ -86,6 +86,7 @@ Only the `data` option needs to be specified in the dataset namespace.
 | [`hoverBorderWidth`](#interactions) | `number` | Yes | Yes | `1`
 | [`hoverBorderRadius`](#interactions) | `number` | Yes | Yes | `0`
 | [`indexAxis`](#general) | `string` | - | - | `'x'`
+| [`inflateAmount`](#inflateamount) | `number`\|`string` | Yes | Yes | `'auto'`
 | [`maxBarThickness`](#maxbarthickness) | `number` | - | - | |
 | [`minBarLength`](#styling) | `number` | - | - | |
 | [`label`](#general) | `string` | - | - | `''`
@@ -175,6 +176,10 @@ If this value is a number, it is applied to all corners of the rectangle (topLef
 :::tip Stacked Charts
 When the border radius is supplied as a number and the chart is stacked, the radius will only be applied to the bars that are at the edges of the stack or where the bar is floating. The object syntax can be used to override this behavior.
 :::
+
+#### inflateAmount
+
+The amount of pixels to inflate the bar rectangle(s) when drawing, to work around a rendering issue that would show tiny gaps between bars (or between a bar's fill and its border) when they line up on the pixel grid. The default `'auto'` only inflates when the bars are touching (`categoryPercentage * barPercentage === 1`), so bars that have spacing keep a crisp border of exactly [`borderWidth`](#borderwidth); set an explicit number (for example `0`) to override the automatic behavior.
 
 ### Interactions
 

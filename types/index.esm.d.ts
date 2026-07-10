@@ -1925,6 +1925,14 @@ export interface BarOptions extends CommonElementOptions {
    * @default 0
    */
   borderRadius: number | BorderRadius;
+
+  /**
+   * The amount of pixels to inflate the bar rectangles, when drawing. Defaults to 0.33 when
+   * the bars are touching (`categoryPercentage * barPercentage === 1`), otherwise to 0. Set to
+   * a number to override, or `'auto'` to keep the automatic behavior.
+   * @default 'auto'
+   */
+  inflateAmount: number | 'auto';
 }
 
 export interface BorderRadius {

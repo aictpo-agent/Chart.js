@@ -30,6 +30,59 @@ describe('Chart.controllers.bar', function() {
     expect(meta.controller.index).toBe(0);
   });
 
+  describe('inflateAmount', function() {
+    it('should resolve "auto" to 0 when bars do not touch (default spacing)', function() {
+      var chart = window.acquireChart({
+        type: 'bar',
+        data: {
+          labels: [0, 1, 2],
+          datasets: [{data: [1, 2, 3], borderWidth: 2, borderColor: '#000'}]
+        },
+        options: {scales: {x: {display: false}, y: {display: false}}}
+      });
+
+      // categoryPercentage (0.8) * barPercentage (0.9) !== 1 -> no inflation,
+      // so borderWidth: 2 renders exactly 2px (matches pre-3.5.0 behavior).
+      chart.getDatasetMeta(0).data.forEach(function(bar) {
+        expect(bar.inflateAmount).toBe(0);
+      });
+    });
+
+    it('should resolve "auto" to 0.33 when bars touch (percentages === 1)', function() {
+      var chart = window.acquireChart({
+        type: 'bar',
+        data: {
+          labels: [0, 1, 2],
+          datasets: [{data: [1, 2, 3], borderWidth: 2, borderColor: '#000'}]
+        },
+        options: {
+          categoryPercentage: 1,
+          barPercentage: 1,
+          scales: {x: {display: false}, y: {display: false}}
+        }
+      });
+
+      chart.getDatasetMeta(0).data.forEach(function(bar) {
+        expect(bar.inflateAmount).toBe(0.33);
+      });
+    });
+
+    it('should honor a numeric inflateAmount override', function() {
+      var chart = window.acquireChart({
+        type: 'bar',
+        data: {
+          labels: [0, 1, 2],
+          datasets: [{data: [1, 2, 3], inflateAmount: 5}]
+        },
+        options: {scales: {x: {display: false}, y: {display: false}}}
+      });
+
+      chart.getDatasetMeta(0).data.forEach(function(bar) {
+        expect(bar.inflateAmount).toBe(5);
+      });
+    });
+  });
+
   it('should set null bars to the reset state', function() {
     var chart = window.acquireChart({
       type: 'bar',
