@@ -104,5 +104,14 @@ describe('Test tick generators', function() {
       expect(Chart.Ticks.formatters.numeric.apply(scale, [1, 0, [{value: 1}]])).toEqual('1');
       expect(Chart.Ticks.formatters.numeric.apply(scale, [1, 0, [{value: 1}, {value: 1.01}]])).toEqual('1.00');
     });
+
+    it('should not throw when the tick delta is NaN (degenerate/zero-size chart)', function() {
+      const scale = {chart: {options: {locale: 'en'}}, options: {ticks: {format: {}}}};
+      let label;
+      expect(function() {
+        label = Chart.Ticks.formatters.numeric.apply(scale, [NaN, 0, [{value: NaN}, {value: NaN}]]);
+      }).not.toThrow();
+      expect(typeof label).toBe('string');
+    });
   });
 });

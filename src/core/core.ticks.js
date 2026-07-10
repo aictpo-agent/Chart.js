@@ -45,7 +45,14 @@ const formatters = {
     }
 
     const logDelta = log10(Math.abs(delta));
-    const numDecimal = Math.max(Math.min(-1 * Math.floor(logDelta), 20), 0); // toFixed has a max of 20 decimal places
+
+    // When the chart has a degenerate (0/NaN) size, or datasets have values approaching
+    // Number.MAX_VALUE, the tick calculations can produce a NaN delta. Passing NaN for
+    // minimumFractionDigits/maximumFractionDigits makes Intl.NumberFormat throw a RangeError,
+    // so guard against it and use a fallback value instead.
+    //
+    // toFixed has a max of 20 decimal places
+    const numDecimal = isNaN(logDelta) ? 1 : Math.max(Math.min(-1 * Math.floor(logDelta), 20), 0);
 
     const options = {notation, minimumFractionDigits: numDecimal, maximumFractionDigits: numDecimal};
     Object.assign(options, this.options.ticks.format);
