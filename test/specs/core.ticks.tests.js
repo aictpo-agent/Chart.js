@@ -104,5 +104,16 @@ describe('Test tick generators', function() {
       expect(Chart.Ticks.formatters.numeric.apply(scale, [1, 0, [{value: 1}]])).toEqual('1');
       expect(Chart.Ticks.formatters.numeric.apply(scale, [1, 0, [{value: 1}, {value: 1.01}]])).toEqual('1.00');
     });
+
+    it('should not throw a RangeError on NaN tick values from a degenerate scale', function() {
+      const scale = {chart: {options: {locale: 'en'}}, options: {ticks: {format: {}}}};
+      // NaN tick values make delta -- and therefore the computed decimal count -- NaN,
+      // which used to be passed as minimumFractionDigits to Intl.NumberFormat (RangeError).
+      expect(function() {
+        Chart.Ticks.formatters.numeric.apply(scale, [17.78, 0, [{value: NaN}, {value: NaN}, {value: NaN}]]);
+      }).not.toThrow();
+      expect(Chart.Ticks.formatters.numeric.apply(scale, [17.78, 0, [{value: NaN}, {value: NaN}, {value: NaN}]])).toEqual('18');
+      expect(Chart.Ticks.formatters.numeric.apply(scale, [NaN, 0, [{value: NaN}]])).toEqual('NaN');
+    });
   });
 });
