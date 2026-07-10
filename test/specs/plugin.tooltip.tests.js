@@ -1587,5 +1587,56 @@ describe('Plugin.Tooltip', function() {
       await jasmine.triggerMouseEvent(chart, 'click', point);
       expect(chart.tooltip.opacity).toEqual(1);
     });
+
+    it('should be filtered by the original (non-normalized) event type', async function() {
+      var chart = window.acquireChart({
+        type: 'line',
+        data: {
+          datasets: [{
+            label: 'Dataset 1',
+            data: [10, 20, 30]
+          }],
+          labels: ['Point 1', 'Point 2', 'Point 3']
+        },
+        options: {
+          // Touch-only devices report pointer events; the events filter must
+          // match against the original DOM type, not the normalized one
+          // (pointerdown -> mousedown). See HOME-178.
+          events: ['pointerdown', 'pointerup']
+        }
+      });
+
+      const meta = chart.getDatasetMeta(0);
+      const point = meta.data[1];
+      const node = chart.canvas;
+
+      // DOM events are throttled through requestAnimationFrame, so wait for the
+      // chart to actually process our (non-normalized) native event. The stock
+      // triggerMouseEvent helper keys on the normalized Chart event type and so
+      // would never resolve for a pointer event.
+      const dispatch = (type) => new Promise((resolve) => {
+        const rect = node.getBoundingClientRect();
+        const center = point.getCenterPoint();
+        const override = chart._eventHandler;
+        chart._eventHandler = function(event) {
+          override.call(this, event);
+          if (event.native && event.native.type === type) {
+            chart._eventHandler = override;
+            resolve();
+          }
+        };
+        node.dispatchEvent(new MouseEvent(type, {
+          clientX: rect.left + center.x,
+          clientY: rect.top + center.y,
+          cancelable: true,
+          bubbles: true,
+          view: window
+        }));
+      });
+
+      expect(chart.tooltip.opacity).toEqual(0);
+      await dispatch('pointerdown');
+      expect(chart.tooltip.opacity).toEqual(1);
+    });
   });
 });
