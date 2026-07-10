@@ -571,6 +571,46 @@ describe('Legend block tests', function() {
     });
   });
 
+  it('should align drawn multiline labels with their hit boxes for a vertical legend', function() {
+    const firstLines = ['Red Test', 'Blue test', 'Yellow test', 'Green test', 'Purple test', 'Orange test'];
+    const chart = window.acquireChart({
+      type: 'pie',
+      data: {
+        labels: firstLines.map(function(t) {
+          return [t, 'Test line 2'];
+        }),
+        datasets: [{data: [1, 1, 1, 1, 1, 1]}]
+      },
+      options: {
+        plugins: {
+          legend: {
+            position: 'right'
+          }
+        }
+      }
+    });
+
+    // Capture the y position of the first drawn line of each label.
+    const drawnY = {};
+    spyOn(chart.ctx, 'fillText').and.callFake(function(text, x, y) {
+      if (firstLines.indexOf(text) !== -1 && !(text in drawnY)) {
+        drawnY[text] = y;
+      }
+    });
+    chart.legend.draw();
+
+    const hitBoxes = chart.legend.legendHitBoxes;
+    expect(hitBoxes.length).toBe(firstLines.length);
+
+    // The drawn label advance must match the hit box advance; otherwise the drift
+    // means clicking a drawn label triggers the item above it (HOME-94).
+    for (let i = 1; i < firstLines.length; i++) {
+      const drawnAdvance = drawnY[firstLines[i]] - drawnY[firstLines[i - 1]];
+      const hitBoxAdvance = hitBoxes[i].top - hitBoxes[i - 1].top;
+      expect(drawnAdvance).toBeCloseToPixel(hitBoxAdvance);
+    }
+  });
+
   it('should draw items with a custom boxHeight', function() {
     var chart = window.acquireChart(
       {
