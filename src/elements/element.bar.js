@@ -109,19 +109,25 @@ function boundingRects(bar) {
   const border = parseBorderWidth(bar, width / 2, height / 2);
   const radius = parseBorderRadius(bar, width / 2, height / 2);
 
+  // Inflate the drawn rectangle outward by a sub-pixel amount so that
+  // adjacent bars overlap just enough to paint over the anti-aliased seam
+  // between them (e.g. categoryPercentage:1 + barPercentage:1). Applied to
+  // both outer and inner so the border ring width is preserved.
+  const inflate = bar.inflateAmount || 0;
+
   return {
     outer: {
-      x: bounds.left,
-      y: bounds.top,
-      w: width,
-      h: height,
+      x: bounds.left - inflate,
+      y: bounds.top - inflate,
+      w: width + inflate * 2,
+      h: height + inflate * 2,
       radius
     },
     inner: {
-      x: bounds.left + border.l,
-      y: bounds.top + border.t,
-      w: width - border.l - border.r,
-      h: height - border.t - border.b,
+      x: bounds.left + border.l - inflate,
+      y: bounds.top + border.t - inflate,
+      w: width - border.l - border.r + inflate * 2,
+      h: height - border.t - border.b + inflate * 2,
       radius: {
         topLeft: Math.max(0, radius.topLeft - Math.max(border.t, border.l)),
         topRight: Math.max(0, radius.topRight - Math.max(border.t, border.r)),
@@ -166,6 +172,7 @@ export default class BarElement extends Element {
     this.base = undefined;
     this.width = undefined;
     this.height = undefined;
+    this.inflateAmount = undefined;
 
     if (cfg) {
       Object.assign(this, cfg);
@@ -230,6 +237,7 @@ BarElement.defaults = {
   borderSkipped: 'start',
   borderWidth: 0,
   borderRadius: 0,
+  inflateAmount: 'auto',
   enableBorderRadius: true,
   pointStyle: undefined
 };

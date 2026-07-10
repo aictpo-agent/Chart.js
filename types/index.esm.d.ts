@@ -1904,6 +1904,14 @@ export interface BarOptions extends CommonElementOptions {
    * @default 0
    */
   borderRadius: number | BorderRadius;
+
+  /**
+   * Amount to inflate the rectangle(s) drawn for the bar, in pixels. Used to
+   * hide the sub-pixel gap between adjacent bars. `'auto'` picks a value based
+   * on the chart's device pixel ratio.
+   * @default 'auto'
+   */
+  inflateAmount: number | 'auto';
 }
 
 export interface BorderRadius {

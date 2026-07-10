@@ -170,6 +170,25 @@ function isFloatBar(custom) {
   return custom && custom.barStart !== undefined && custom.barEnd !== undefined;
 }
 
+/**
+ * Resolve the amount (in CSS pixels) by which each bar's drawn rectangle is
+ * inflated on every side so adjacent bars overlap enough to cover the
+ * sub-pixel anti-aliased seam that otherwise appears between abutting bars.
+ * @param {object} properties - the element properties to update
+ * @param {object} options - resolved bar element options
+ * @param {number} dpr - the chart's current device pixel ratio
+ * @param {number} valueSize - the bar size along the value axis (pixels)
+ * @private
+ */
+function setInflateAmount(properties, options, dpr, valueSize) {
+  const inflateAmount = options.inflateAmount;
+  properties.inflateAmount = inflateAmount === 'auto'
+    // Overlap neighbours by ~1 device pixel total (half a device pixel per
+    // side). Zero-size bars are not inflated so empty values stay invisible.
+    ? (valueSize === 0 ? 0 : 0.5 / (dpr || 1))
+    : inflateAmount;
+}
+
 export default class BarController extends DatasetController {
 
   /**
@@ -300,6 +319,8 @@ export default class BarController extends DatasetController {
       if (includeOptions) {
         properties.options = sharedOptions || me.resolveDataElementOptions(i, bars[i].active ? 'active' : mode);
       }
+      const options = properties.options || bars[i].options;
+      setInflateAmount(properties, options, me.chart.currentDevicePixelRatio, Math.abs(vpixels.size));
       me.updateElement(bars[i], i, properties, mode);
     }
   }
