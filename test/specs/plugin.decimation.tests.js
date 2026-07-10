@@ -179,5 +179,50 @@ describe('Plugin.decimation', function() {
       expect(chart.data.datasets[0].data[3].x).toBe(originalData[5].x);
       expect(chart.data.datasets[0].data[4].x).toBe(originalData[6].x);
     });
+
+    it('should not throw and stay in bounds with a fractional sample count', function() {
+      // A non-integer `samples` (e.g. from a fractional canvas width under
+      // non-100% display scaling) used to overshoot the data array and crash.
+      var chart;
+      expect(function() {
+        chart = window.acquireChart({
+          type: 'line',
+          data: {
+            datasets: [{
+              data: originalData,
+              label: 'dataset1'
+            }]
+          },
+          options: {
+            parsing: false,
+            scales: {
+              x: {
+                type: 'linear',
+                min: 0,
+                max: 9
+              }
+            },
+            plugins: {
+              decimation: {
+                enabled: true,
+                algorithm: 'lttb',
+                samples: 6.8
+              }
+            }
+          }
+        }, {
+          canvas: {
+            height: 1,
+            width: 1
+          },
+          wrapper: {
+            height: 1,
+            width: 1
+          }
+        });
+      }).not.toThrow();
+
+      expect(chart.data.datasets[0].data.length).toBe(Math.floor(6.8));
+    });
   });
 });
