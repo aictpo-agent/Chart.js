@@ -506,6 +506,36 @@ describe('Linear Scale', function() {
     expect(chart.scales.y.max).toBe(160);
   });
 
+  it('Should honor beginAtZero:false for stacked lines by taking the stacked (drawn) position into account', function() {
+    var chart = window.acquireChart({
+      type: 'line',
+      data: {
+        datasets: [{
+          data: [100, 120, 140, 110]
+        }, {
+          data: [8, 6, 9, 7]
+        }],
+        labels: ['a', 'b', 'c', 'd']
+      },
+      options: {
+        scales: {
+          y: {
+            type: 'linear',
+            beginAtZero: false,
+            stacked: true
+          }
+        }
+      }
+    });
+
+    chart.scales.y.determineDataLimits();
+    // The bottom line sits at 100..140 and the upper line stacks on top of it
+    // (108..149); nothing is drawn near 0, so the data min must track the bottom
+    // line, not the upper dataset's raw value of 6.
+    expect(chart.scales.y.min).toBe(100);
+    expect(chart.scales.y.max).toBe(149);
+  });
+
   it('Should ensure that the scale has a max and min that are not equal', function() {
     var chart = window.acquireChart({
       type: 'bar',

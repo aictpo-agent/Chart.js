@@ -567,10 +567,13 @@ export default class DatasetController {
     const values = stack && parsed._stacks[scale.axis];
     if (stack && values) {
       stack.values = values;
-      // Need to consider individual stack values for data range,
-      // in addition to the stacked value
-      range.min = Math.min(range.min, value);
-      range.max = Math.max(range.max, value);
+      // Consider the dataset's own drawn (stacked) position for the data range,
+      // in addition to the full stack value. Using the raw individual value here
+      // would let an upper dataset's small raw value leak in and drag the axis
+      // toward 0, ignoring the stack (for the bottom dataset drawn === raw).
+      const stackedValue = applyStack(stack, parsedValue, this._cachedMeta.index, {});
+      range.min = Math.min(range.min, stackedValue);
+      range.max = Math.max(range.max, stackedValue);
       value = applyStack(stack, parsedValue, this._cachedMeta.index, {all: true});
     }
     range.min = Math.min(range.min, value);
