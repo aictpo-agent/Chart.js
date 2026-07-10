@@ -88,6 +88,7 @@ export default class PolarAreaController extends DatasetController {
         outerRadius,
         startAngle,
         endAngle,
+        circumference: endAngle - startAngle,
         options: this.resolveDataElementOptions(i, arc.active ? 'active' : mode)
       };
 

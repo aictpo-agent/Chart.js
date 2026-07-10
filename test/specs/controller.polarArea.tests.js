@@ -198,6 +198,34 @@ describe('Chart.controllers.polarArea', function() {
     });
   });
 
+  it('should set circumference so a single full-circle element is clickable over its whole area', function() {
+    var chart = window.acquireChart({
+      type: 'polarArea',
+      data: {
+        datasets: [{
+          data: [10]
+        }],
+        labels: ['label1']
+      },
+      options: {
+        plugins: {
+          legend: false,
+          title: false
+        }
+      }
+    });
+
+    var arc = chart.getDatasetMeta(0).data[0];
+
+    // Single element spans the full circle
+    expect(arc.circumference).toBeCloseTo(2 * Math.PI);
+
+    // A point inside the disc but off the leading edge must be in range
+    var interiorX = arc.x - arc.outerRadius / 2;
+    var interiorY = arc.y + arc.outerRadius / 2;
+    expect(arc.inRange(interiorX, interiorY)).toBe(true);
+  });
+
   it('should handle number of data point changes in update', function() {
     var chart = window.acquireChart({
       type: 'polarArea',
